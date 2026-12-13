@@ -977,8 +977,7 @@ async function renderGrid() {
   const wrap     = document.getElementById('export-wrap');
   loading.classList.add('on');
   wrap.classList.add('capturing');
-  await new Promise(r => requestAnimationFrame(r));
-  await new Promise(r => setTimeout(r, 60));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   try {
     const canvas = await html2canvas(wrap, {
       scale: 3, useCORS: true, backgroundColor: '#FFFFFF',
@@ -995,7 +994,22 @@ async function renderGrid() {
   }
 }
 
-async function exportChart() { await downloadChart(); }
+async function exportChart() {
+  const canvas = await renderGrid();
+  if (!canvas) return;
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  const file = new File([blob], 'one64.png', { type: 'image/png' });
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'my one64 chart' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Share cancelled'); }
+  } else {
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement('a');
+    a.href = url; a.download = 'one64.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    toast('Downloaded ✓');
+  }
+}
 
 async function downloadChart() {
   const canvas = await renderGrid();
