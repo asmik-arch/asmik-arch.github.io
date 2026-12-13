@@ -279,6 +279,10 @@
     .l-main .c-text:empty::after { color: rgba(26, 26, 46, 0.45); font-size: clamp(7px, calc(var(--cell) * .112), 12px); }
     .l-sub  .c-text:empty::after { color: rgba(74, 91, 176, 0.6); }
 
+    @media (max-width: 680px) {
+      .c-input { font-size: 16px !important; }
+    }
+
     /* ── Inline editor ─────────────────────────────────────────── */
     .c-input {
       position: absolute;
@@ -679,13 +683,6 @@
   <p class="about-note">This app doesn't save between sessions — download your chart when you're done.</p>
 </div>
 
-<div id="m-bar">
-  <div id="m-bar-hint"></div>
-  <div id="m-bar-row">
-    <textarea id="m-bar-input" rows="2" maxlength="80" enterkeyhint="done"></textarea>
-    <button id="m-bar-done" onclick="endEdit()">Done</button>
-  </div>
-</div>
 
 <div id="toast">Saved ✓</div>
 
@@ -888,72 +885,90 @@ function build() {
   elevated.forEach(el => grid.appendChild(el));
 }
 
+// ─── Mobile zoom ──────────────────────────────────────────────────────────────
+let mobileZoomed  = false;
+let unzoomTimer   = null;
+
+function zoomToCell(cell) {
+  if (window.innerWidth > 680) return;
+  const grid = document.getElementById('grid');
+  clearTimeout(unzoomTimer);
+
+  // Calculate origin from layout math — immune to current transform state
+  const cellSize = grid.offsetWidth / 9;
+  const col = parseInt(cell.dataset.col);
+  const row = parseInt(cell.dataset.row);
+  const ox  = (col + 0.5) * cellSize;
+  const oy  = (row + 0.5) * cellSize;
+
+  grid.style.overflow        = 'visible';
+  grid.style.transition      = 'none';
+  grid.style.transformOrigin = `${ox}px ${oy}px`;
+
+  // Apply scale in next frame so origin is committed first
+  requestAnimationFrame(() => {
+    grid.style.transition = 'transform .3s cubic-bezier(.34,1.56,.64,1)';
+    grid.style.transform  = 'scale(2.6)';
+    mobileZoomed = true;
+    setTimeout(() => cell.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }), 180);
+  });
+}
+
+function unzoomGrid() {
+  if (!mobileZoomed) return;
+  mobileZoomed = false;
+  const grid = document.getElementById('grid');
+  grid.style.transition = 'transform .22s ease-out';
+  grid.style.transform  = 'scale(1)';
+  unzoomTimer = setTimeout(() => {
+    grid.style.transform       = '';
+    grid.style.transformOrigin = '';
+    grid.style.overflow        = '';
+    grid.style.transition      = '';
+  }, 240);
+}
+
 // ─── Edit ─────────────────────────────────────────────────────────────────────
 let activeCell = null;
-let activeD    = null;
 
 function startEdit(cell, d) {
   if (activeCell === cell) return;
   endEdit();
 
   activeCell = cell;
-  activeD    = d;
   cell.classList.add('editing');
 
-  if (window.innerWidth <= 680) {
-    // ── Mobile: bottom input bar ──
-    const bar   = document.getElementById('m-bar');
-    const input = document.getElementById('m-bar-input');
-    document.getElementById('m-bar-hint').textContent = getPlaceholder(d);
-    input.value = getVal(d);
-    bar.classList.add('on');
-    input.oninput = () => {
-      setVal(d, input.value);
-      cell.querySelector('.c-text').textContent = input.value;
-      cell.classList.toggle('filled', input.value.trim().length > 0);
-    };
-    input.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); endEdit(); } };
-    cell.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
-  } else {
-    // ── Desktop: inline textarea ──
-    const ta = document.createElement('textarea');
-    ta.className = 'c-input';
-    ta.value = getVal(d);
-    ta.placeholder = getPlaceholder(d);
-    ta.maxLength = 80;
-    ta.addEventListener('input', () => {
-      setVal(d, ta.value);
-      cell.querySelector('.c-text').textContent = ta.value;
-      cell.classList.toggle('filled', ta.value.trim().length > 0);
-    });
-    ta.addEventListener('blur', endEdit);
-    ta.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ta.blur(); }
-      if (e.key === 'Escape') { ta.blur(); }
-    });
-    cell.appendChild(ta);
-    ta.focus();
-    const len = ta.value.length;
-    ta.setSelectionRange(len, len);
-  }
+  const ta = document.createElement('textarea');
+  ta.className = 'c-input';
+  ta.value = getVal(d);
+  ta.placeholder = getPlaceholder(d);
+  ta.maxLength = 80;
+
+  ta.addEventListener('input', () => {
+    setVal(d, ta.value);
+    cell.querySelector('.c-text').textContent = ta.value;
+    cell.classList.toggle('filled', ta.value.trim().length > 0);
+  });
+  ta.addEventListener('blur', endEdit);
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ta.blur(); }
+    if (e.key === 'Escape') { ta.blur(); }
+  });
+
+  cell.appendChild(ta);
+  zoomToCell(cell);
+  ta.focus();
+  const len = ta.value.length;
+  ta.setSelectionRange(len, len);
 }
 
 function endEdit() {
   if (!activeCell) return;
-  // desktop: remove inline textarea
   const ta = activeCell.querySelector('.c-input');
   if (ta) activeCell.removeChild(ta);
-  // mobile: hide bar
-  const bar = document.getElementById('m-bar');
-  bar.classList.remove('on');
-  const inp = document.getElementById('m-bar-input');
-  inp.oninput = null;
-  inp.onkeydown = null;
   activeCell.classList.remove('editing');
   activeCell = null;
-  activeD    = null;
+  unzoomGrid();
 }
 
 document.addEventListener('pointerdown', e => {
