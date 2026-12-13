@@ -161,6 +161,7 @@
       transition: background .12s, filter .12s,
                   transform .2s cubic-bezier(.34,1.56,.64,1);
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
       z-index: 1;
     }
 
@@ -857,11 +858,9 @@ function startEdit(cell, d) {
   });
 
   cell.appendChild(ta);
-  requestAnimationFrame(() => {
-    ta.focus();
-    const len = ta.value.length;
-    ta.setSelectionRange(len, len);
-  });
+  ta.focus();
+  const len = ta.value.length;
+  ta.setSelectionRange(len, len);
 }
 
 function endEdit() {
