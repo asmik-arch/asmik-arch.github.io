@@ -881,49 +881,6 @@ function build() {
   elevated.forEach(el => grid.appendChild(el));
 }
 
-// ─── Mobile zoom ──────────────────────────────────────────────────────────────
-let mobileZoomed  = false;
-let unzoomTimer   = null;
-
-function zoomToCell(cell) {
-  if (window.innerWidth > 680) return;
-  const grid = document.getElementById('grid');
-  clearTimeout(unzoomTimer);
-
-  // Calculate origin from layout math — immune to current transform state
-  const cellSize = grid.offsetWidth / 9;
-  const col = parseInt(cell.dataset.col);
-  const row = parseInt(cell.dataset.row);
-  const ox  = (col + 0.5) * cellSize;
-  const oy  = (row + 0.5) * cellSize;
-
-  grid.style.overflow        = 'visible';
-  grid.style.transition      = 'none';
-  grid.style.transformOrigin = `${ox}px ${oy}px`;
-
-  // Apply scale in next frame so origin is committed first
-  requestAnimationFrame(() => {
-    grid.style.transition = 'transform .3s cubic-bezier(.34,1.56,.64,1)';
-    grid.style.transform  = 'scale(2.6)';
-    mobileZoomed = true;
-    setTimeout(() => cell.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }), 180);
-  });
-}
-
-function unzoomGrid() {
-  if (!mobileZoomed) return;
-  mobileZoomed = false;
-  const grid = document.getElementById('grid');
-  grid.style.transition = 'transform .22s ease-out';
-  grid.style.transform  = 'scale(1)';
-  unzoomTimer = setTimeout(() => {
-    grid.style.transform       = '';
-    grid.style.transformOrigin = '';
-    grid.style.overflow        = '';
-    grid.style.transition      = '';
-  }, 240);
-}
-
 // ─── Edit ─────────────────────────────────────────────────────────────────────
 let activeCell = null;
 
@@ -952,7 +909,6 @@ function startEdit(cell, d) {
   });
 
   cell.appendChild(ta);
-  zoomToCell(cell);
   ta.focus();
   const len = ta.value.length;
   ta.setSelectionRange(len, len);
@@ -964,7 +920,6 @@ function endEdit() {
   if (ta) activeCell.removeChild(ta);
   activeCell.classList.remove('editing');
   activeCell = null;
-  unzoomGrid();
 }
 
 document.addEventListener('pointerdown', e => {
