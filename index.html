@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="one64 — 1 goal · 8 paths · 64 habits">
+  <meta property="og:description" content="The Mandala method. Set one goal, map 8 paths, commit to 64 habits.">
+  <title>one64</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-main:         #09090b;
+      --c-sub:          #5b21b6;
+      --c-sub-soft:     #7c3aed;
+      --c-action:       #faf5ff;
+      --c-border-in:    #e9d5ff;
+      --c-border-blk:   #7c3aed;
+      --c-bg:           #ffffff;
+      --cell:           70px;
+    }
+
+    @media (max-width: 680px) {
+      :root { --cell: calc((100vw - 40px) / 9); }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--c-bg);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      gap: 14px;
+    }
+
+    /* ── Header ────────────────────────────────────────────────── */
+    .header {
+      width: 100%;
+      max-width: calc(var(--cell) * 9 + 4px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      color: var(--c-main);
+      line-height: 1;
+    }
+    .logo em { font-style: normal; color: var(--c-sub-soft); }
+
+    .tagline {
+      font-size: 11px;
+      color: #a1a1aa;
+      letter-spacing: .3px;
+      margin-top: 2px;
+    }
+
+    .btns { display: flex; gap: 8px; align-items: center; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .15s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active { opacity: .7; transform: scale(.97); }
+
+    .btn-share { background: var(--c-sub); color: #fff; }
+    .btn-reset { background: #f4f4f5; color: #3f3f46; }
+
+    /* ── Grid ──────────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(9, var(--cell));
+      grid-template-rows:    repeat(9, var(--cell));
+      border: 2.5px solid var(--c-border-blk);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 32px rgba(91,33,182,.1);
+    }
+
+    .cell {
+      width:  var(--cell);
+      height: var(--cell);
+      position: relative;
+      cursor: pointer;
+      border-right:  1px solid var(--c-border-in);
+      border-bottom: 1px solid var(--c-border-in);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: filter .12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* hide redundant right/bottom edges */
+    .cell[data-col="8"] { border-right: none; }
+    .cell[data-row="8"] { border-bottom: none; }
+
+    /* thick block dividers every 3 cells */
+    .cell[data-col="2"],
+    .cell[data-col="5"] { border-right: 2px solid var(--c-border-blk); }
+    .cell[data-row="2"],
+    .cell[data-row="5"] { border-bottom: 2px solid var(--c-border-blk); }
+
+    .cell:hover  { filter: brightness(.93); }
+    .cell:active { filter: brightness(.82); }
+
+    /* level backgrounds */
+    .l-main   { background: var(--c-main); }
+    .l-sub    { background: var(--c-sub); }
+    .l-action { background: var(--c-action); }
+
+    /* ── Cell text ─────────────────────────────────────────────── */
+    .c-text {
+      font-size: calc(var(--cell) * .135);
+      font-weight: 500;
+      color: #3b0764;
+      text-align: center;
+      padding: 5px;
+      line-height: 1.25;
+      pointer-events: none;
+      max-width: 100%;
+      word-break: break-word;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+    }
+
+    .l-main  .c-text { color: #fff; font-weight: 700; font-size: calc(var(--cell) * .145); }
+    .l-sub   .c-text { color: #fff; font-weight: 600; }
+
+    /* empty placeholder dot */
+    .c-text:empty::after {
+      content: '·';
+      opacity: .2;
+      font-size: calc(var(--cell) * .35);
+      line-height: 1;
+    }
+
+    /* ── Inline editor ─────────────────────────────────────────── */
+    .c-input {
+      position: absolute;
+      inset: 2px;
+      border: none;
+      border-radius: 4px;
+      outline: 2.5px solid var(--c-sub-soft);
+      background: rgba(255,255,255,.97);
+      color: #1e0a45;
+      font-size: calc(var(--cell) * .135);
+      font-family: inherit;
+      font-weight: 500;
+      padding: 5px;
+      resize: none;
+      text-align: center;
+      z-index: 10;
+      line-height: 1.25;
+    }
+
+    /* ── Legend ────────────────────────────────────────────────── */
+    .legend {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #71717a;
+    }
+
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ── Toast ─────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: #18181b;
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      pointer-events: none;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap;
+      z-index: 999;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Export loading ────────────────────────────────────────── */
+    #loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,.8);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--c-sub);
+      flex-direction: column;
+      gap: 10px;
+    }
+    #loading.on { display: flex; }
+
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #e9d5ff;
+      border-top-color: var(--c-sub);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">one<em>64</em></div>
+    <div class="tagline">1 goal · 8 paths · 64 habits</div>
+  </div>
+  <div class="btns">
+    <button class="btn-reset" onclick="confirmReset()">Reset</button>
+    <button class="btn-share" onclick="exportChart()">Share ↗</button>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#09090b"></div>Main goal</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#5b21b6"></div>Sub-goals</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#ede9fe;border:1px solid #c4b5fd"></div>Actions</div>
+</div>
+
+<div id="toast">Saved ✓</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  Preparing image…
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+        integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+// ─── Store ────────────────────────────────────────────────────────────────────
+const STORE_KEY = 'one64_v1';
+
+const empty = () => ({
+  main: '',
+  subs: Array(8).fill(''),
+  acts: Array(8).fill(0).map(() => Array(8).fill(''))
+});
+
+let store = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (!raw) return empty();
+    // ensure shape
+    return {
+      main: raw.main || '',
+      subs: (raw.subs || []).concat(Array(8).fill('')).slice(0,8),
+      acts: Array(8).fill(0).map((_,i) =>
+        ((raw.acts || [])[i] || []).concat(Array(8).fill('')).slice(0,8)
+      )
+    };
+  } catch { return empty(); }
+})();
+
+let saveTimer;
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    toast('Saved ✓');
+  }, 500);
+}
+
+// ─── Cell Classification ──────────────────────────────────────────────────────
+// Maps local 3×3 position (skipping center 1,1) → index 0–7
+const POS = {
+  '0,0':0,'0,1':1,'0,2':2,
+  '1,0':3,        '1,2':4,
+  '2,0':5,'2,1':6,'2,2':7
+};
+
+function info(r, c) {
+  const br = r/3|0, bc = c/3|0;
+  const lr = r%3,   lc = c%3;
+
+  if (br===1 && bc===1) {                       // center block
+    if (lr===1 && lc===1) return { k:'main' };
+    return { k:'sub', i: POS[`${lr},${lc}`] };
+  }
+  const si = POS[`${br},${bc}`];               // outer block
+  if (lr===1 && lc===1) return { k:'sub', i: si };
+  return { k:'act', si, ai: POS[`${lr},${lc}`] };
+}
+
+function getVal(d) {
+  if (d.k==='main') return store.main;
+  if (d.k==='sub')  return store.subs[d.i];
+  return store.acts[d.si][d.ai];
+}
+
+function setVal(d, v) {
+  if      (d.k==='main') store.main = v;
+  else if (d.k==='sub')  store.subs[d.i] = v;
+  else                   store.acts[d.si][d.ai] = v;
+  if (d.k==='sub') mirrorSub(d.i, v);
+  persist();
+}
+
+// keep both sub-goal cells (center block + outer block) in sync
+function mirrorSub(i, v) {
+  document.querySelectorAll(`[data-si="${i}"] .c-text`).forEach(el => {
+    if (!el.closest('.cell').classList.contains('editing')) el.textContent = v;
+  });
+}
+
+// ─── Build ────────────────────────────────────────────────────────────────────
+function build() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const d   = info(r, c);
+      const lvl = d.k==='main' ? 'l-main' : d.k==='sub' ? 'l-sub' : 'l-action';
+
+      const cell = document.createElement('div');
+      cell.className = `cell ${lvl}`;
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      if (d.k==='sub') cell.dataset.si = d.i;
+
+      const txt = document.createElement('div');
+      txt.className = 'c-text';
+      txt.textContent = getVal(d);
+      cell.appendChild(txt);
+
+      cell.addEventListener('pointerdown', e => { e.stopPropagation(); startEdit(cell, d); });
+      grid.appendChild(cell);
+    }
+  }
+}
+
+// ─── Edit ─────────────────────────────────────────────────────────────────────
+let activeCell = null;
+
+function startEdit(cell, d) {
+  if (activeCell === cell) return;
+  endEdit();
+
+  activeCell = cell;
+  cell.classList.add('editing');
+
+  const ta = document.createElement('textarea');
+  ta.className = 'c-input';
+  ta.value = getVal(d);
+  ta.placeholder = d.k==='main' ? 'Your main goal…' : d.k==='sub' ? 'Sub-goal…' : 'Action…';
+  ta.maxLength = 80;
+
+  ta.addEventListener('input', () => {
+    setVal(d, ta.value);
+    cell.querySelector('.c-text').textContent = ta.value;
+  });
+
+  ta.addEventListener('blur', endEdit);
+
+  ta.addEventListener('keydown', e => {
+    if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); ta.blur(); }
+    if (e.key==='Escape')               { ta.blur(); }
+  });
+
+  cell.appendChild(ta);
+  requestAnimationFrame(() => {
+    ta.focus();
+    const len = ta.value.length;
+    ta.setSelectionRange(len, len);
+  });
+}
+
+function endEdit() {
+  if (!activeCell) return;
+  const ta = activeCell.querySelector('.c-input');
+  if (ta) {
+    // ensure final value saved if blur fires after removal
+    activeCell.removeChild(ta);
+  }
+  activeCell.classList.remove('editing');
+  activeCell = null;
+}
+
+document.addEventListener('pointerdown', e => {
+  if (activeCell && !activeCell.contains(e.target)) endEdit();
+});
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+// ─── Export ───────────────────────────────────────────────────────────────────
+async function exportChart() {
+  endEdit();
+
+  const loading = document.getElementById('loading');
+  loading.classList.add('on');
+
+  await new Promise(r => requestAnimationFrame(r));
+  await new Promise(r => setTimeout(r, 60));
+
+  try {
+    const grid = document.getElementById('grid');
+    const canvas = await html2canvas(grid, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      removeContainer: true
+    });
+
+    loading.classList.remove('on');
+
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const file = new File([blob], 'one64.png', { type: 'image/png' });
+
+    // Mobile: Web Share API (native share sheet → Instagram, etc.)
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'my one64 chart' });
+    } else {
+      // Desktop: download
+      const url = URL.createObjectURL(blob);
+      const a   = document.createElement('a');
+      a.href = url; a.download = 'one64.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast('Image downloaded ✓');
+    }
+  } catch (e) {
+    loading.classList.remove('on');
+    if (e.name !== 'AbortError') toast('Export failed — try again');
+  }
+}
+
+// ─── Reset ────────────────────────────────────────────────────────────────────
+function confirmReset() {
+  if (confirm('Reset all cells? This cannot be undone.')) {
+    store = empty();
+    persist();
+    build();
+    toast('Chart reset');
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+build();
+</script>
+</body>
+</html>
