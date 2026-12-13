@@ -3,30 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#F5F1E8">
   <meta property="og:title" content="one64 — 1 goal · 8 paths · 64 habits">
   <meta property="og:description" content="The Mandala method. Set one goal, map 8 paths, commit to 64 habits.">
   <title>one64</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ── Blue Ink on Warm Paper (default) ──────────────────────── */
     :root {
-      --c-main:         #09090b;
-      --c-sub:          #5b21b6;
-      --c-sub-soft:     #7c3aed;
-      --c-action:       #faf5ff;
-      --c-border-in:    #e9d5ff;
-      --c-border-blk:   #7c3aed;
-      --c-bg:           #ffffff;
-      --cell:           70px;
+      --c-bg:          #FFFFFF;
+      --c-main:        #FFEE62;
+      --c-sub:         #E3E8FF;
+      --c-action:      #FAFAFE;
+      --c-text-action: #6E77A8;
+      --c-text-sub:    #4A5BB0;
+      --c-text-main:   #1A1A2E;
+      --c-border-in:   #E3E5F3;
+      --c-border-blk:  #2F54EB;
+      --c-shadow:      rgba(47,84,235,.15);
+      --cell:          70px;
     }
+
 
     @media (max-width: 680px) {
       :root { --cell: calc((100vw - 40px) / 9); }
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Patrick Hand', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background: var(--c-bg);
       min-height: 100dvh;
       display: flex;
@@ -34,6 +42,27 @@
       align-items: center;
       padding: 20px 16px 40px;
       gap: 14px;
+    }
+
+    /* Paper grain texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      opacity: .038;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Warm paper vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 50%, rgba(150,120,70,.06) 100%);
     }
 
     /* ── Header ────────────────────────────────────────────────── */
@@ -46,48 +75,69 @@
     }
 
     .logo {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -1.5px;
-      color: var(--c-main);
+      font-family: 'Caveat', cursive;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #14348C;
       line-height: 1;
     }
     .logo em { font-style: normal; color: var(--c-sub-soft); }
 
     .tagline {
-      font-size: 11px;
-      color: #a1a1aa;
+      font-size: 12px;
+      color: var(--c-text-action);
+      opacity: .5;
       letter-spacing: .3px;
       margin-top: 2px;
+      font-family: 'Patrick Hand', inherit;
     }
 
     .btns { display: flex; gap: 8px; align-items: center; }
 
     button {
       border: none;
-      border-radius: 8px;
       padding: 8px 14px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
-      font-family: inherit;
-      transition: opacity .15s, transform .1s;
+      font-family: 'Patrick Hand', inherit;
+      letter-spacing: .03em;
       -webkit-tap-highlight-color: transparent;
+      transition: transform .1s, box-shadow .1s;
     }
-    button:active { opacity: .7; transform: scale(.97); }
 
-    .btn-share { background: var(--c-sub); color: #fff; }
-    .btn-reset { background: #f4f4f5; color: #3f3f46; }
+    .btn-share {
+      background: var(--c-main);
+      color: var(--c-text-main);
+      border: 1.5px solid var(--c-border-blk);
+      border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+      box-shadow: 2.5px 2.5px 0px var(--c-border-blk);
+    }
+    .btn-reset {
+      background: var(--c-action);
+      color: var(--c-text-action);
+      border: 1.5px solid var(--c-border-blk);
+      border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+      box-shadow: 2.5px 2.5px 0px var(--c-border-blk);
+    }
+    .btn-share:active,
+    .btn-reset:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
 
     /* ── Grid ──────────────────────────────────────────────────── */
     .grid {
       display: grid;
       grid-template-columns: repeat(9, var(--cell));
       grid-template-rows:    repeat(9, var(--cell));
-      border: 2.5px solid var(--c-border-blk);
-      border-radius: 12px;
+      border: 2px solid var(--c-border-blk);
+      border-radius: 3px 6px 4px 5px / 5px 3px 6px 4px;
       overflow: hidden;
-      box-shadow: 0 4px 32px rgba(91,33,182,.1);
+      box-shadow: 5px 5px 0px var(--c-shadow);
+      position: relative;
+      isolation: isolate;
     }
 
     .cell {
@@ -95,104 +145,342 @@
       height: var(--cell);
       position: relative;
       cursor: pointer;
+      border-top:    1px solid var(--c-border-in);
+      border-left:   1px solid var(--c-border-in);
       border-right:  1px solid var(--c-border-in);
       border-bottom: 1px solid var(--c-border-in);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: filter .12s;
+      border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+      --s: 1;
+      --tx: 0px; --ty: 0px;
+      transform: translate(var(--tx), var(--ty)) scale(var(--s));
+      box-shadow: none;
+      transition: background .12s, filter .12s,
+                  transform .2s cubic-bezier(.34,1.56,.64,1);
       -webkit-tap-highlight-color: transparent;
+      z-index: 1;
     }
 
-    /* hide redundant right/bottom edges */
+    /* outer grid edge — no double border with frame */
+    .cell[data-col="0"] { border-left: none; }
+    .cell[data-row="0"] { border-top: none; }
     .cell[data-col="8"] { border-right: none; }
     .cell[data-row="8"] { border-bottom: none; }
 
-    /* thick block dividers every 3 cells */
+    /* thick block dividers */
     .cell[data-col="2"],
     .cell[data-col="5"] { border-right: 2px solid var(--c-border-blk); }
     .cell[data-row="2"],
     .cell[data-row="5"] { border-bottom: 2px solid var(--c-border-blk); }
+    .cell[data-col="3"],
+    .cell[data-col="6"] { border-left: 2px solid var(--c-border-blk); }
+    .cell[data-row="3"],
+    .cell[data-row="6"] { border-top: 2px solid var(--c-border-blk); }
 
-    .cell:hover  { filter: brightness(.93); }
-    .cell:active { filter: brightness(.82); }
-
-    /* level backgrounds */
-    .l-main   { background: var(--c-main); }
-    .l-sub    { background: var(--c-sub); }
+    /* ── Level backgrounds & borders ───────────────────────────── */
     .l-action { background: var(--c-action); }
+    .l-sub    {
+      background: var(--c-sub);
+      border-style: dashed;
+      border-color: #9AAAF0;
+      z-index: 50;
+    }
+    .l-main   {
+      background: var(--c-main);
+      border: 2px dashed #1A1A2E;
+      --s: 1.06;
+      z-index: 100;
+    }
+
+    /* ── Scale + fill states ────────────────────────────────────── */
+    .cell                  { --s: 1.04; }
+    .cell.filled           { --s: 1.06; z-index: 2; }
+
+    .l-action.filled       { background: #FFFDEA; border-color: #C9D2F5; }
+    .l-action.filled .c-text { color: #1F2A44; font-weight: 400; font-style: normal; }
+
+    .l-sub.filled          { background: #2F54EB; border-color: transparent; }
+    .l-sub.filled .c-text  { color: #FFFFFF; }
+
+    .l-main.filled         { background: #FFEE62; border-color: transparent; }
+    .l-main.filled .c-text { color: #1A1A2E; }
+
+    .cell.editing          { --s: 1.14; z-index: 200; border-color: transparent !important; background: #FFFFFF !important; --tx: 0px; --ty: 0px; }
+
+    /* Hover */
+    .l-action:hover    { --s: 1.07; filter: none; }
+    .cell.filled:hover { --s: 1.09; }
+    .l-main:hover      { --s: 1.09; filter: brightness(.96); }
+    .l-sub:hover       { --s: 1.08; filter: brightness(.96); }
+    .cell:active       { --tx: 2px; --ty: 2px; filter: none; }
+
+    /* Handwriting tilt on hover */
+    .cell:hover .c-text { transform: rotate(-0.4deg); }
 
     /* ── Cell text ─────────────────────────────────────────────── */
     .c-text {
-      font-size: calc(var(--cell) * .135);
-      font-weight: 500;
-      color: #3b0764;
+      font-family: 'Patrick Hand', inherit;
+      font-size: calc(var(--cell) * .115);
+      font-weight: 400;
+      color: var(--c-text-action);
       text-align: center;
-      padding: 5px;
-      line-height: 1.25;
+      padding: 4px 6px;
+      line-height: 1.12;
+      letter-spacing: .02em;
       pointer-events: none;
+      width: 100%;
       max-width: 100%;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: break-word;
+      hyphens: none;
       overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .12s;
     }
 
-    .l-main  .c-text { color: #fff; font-weight: 700; font-size: calc(var(--cell) * .145); }
-    .l-sub   .c-text { color: #fff; font-weight: 600; }
+    .l-main .c-text {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--c-text-main);
+      font-size: calc(var(--cell) * .132);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
 
-    /* empty placeholder dot */
+    .l-sub .c-text {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--c-text-sub);
+      font-size: clamp(8px, calc(var(--cell) * .19), 13px);
+    }
+
+    .l-action .c-text {
+      color: #1F2A44;
+      font-weight: 400;
+      font-style: normal;
+      font-size: clamp(9px, calc(var(--cell) * .165), 13px);
+    }
+
+    /* Contextual placeholder text */
     .c-text:empty::after {
-      content: '·';
-      opacity: .2;
-      font-size: calc(var(--cell) * .35);
-      line-height: 1;
+      content: attr(data-ph);
+      color: rgba(110, 119, 168, 0.6);
+      font-style: italic;
+      font-size: clamp(7px, calc(var(--cell) * .108), 12px);
+      line-height: 1.25;
+      letter-spacing: .01em;
     }
+    .l-main .c-text:empty::after { color: rgba(26, 26, 46, 0.45); font-size: clamp(7px, calc(var(--cell) * .112), 12px); }
+    .l-sub  .c-text:empty::after { color: rgba(74, 91, 176, 0.6); }
 
     /* ── Inline editor ─────────────────────────────────────────── */
     .c-input {
       position: absolute;
       inset: 2px;
       border: none;
-      border-radius: 4px;
+      border-radius: 2px;
       outline: 2.5px solid var(--c-sub-soft);
-      background: rgba(255,255,255,.97);
-      color: #1e0a45;
+      background: rgba(255,253,246,.97);
+      color: var(--c-text-action);
+      font-family: 'Patrick Hand', inherit;
       font-size: calc(var(--cell) * .135);
-      font-family: inherit;
-      font-weight: 500;
-      padding: 5px;
+      font-weight: 400;
+      padding: 6px;
       resize: none;
       text-align: center;
       z-index: 10;
-      line-height: 1.25;
+      line-height: 1.3;
+      letter-spacing: .02em;
+      word-break: normal;
+      overflow-wrap: break-word;
+      hyphens: none;
     }
 
     /* ── Legend ────────────────────────────────────────────────── */
     .legend {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      max-width: 420px;
+      width: 100%;
     }
 
     .leg-item {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      color: #71717a;
+      gap: 8px;
+      font-size: 12px;
+      color: #3A3A5C;
+      font-family: 'Patrick Hand', inherit;
     }
 
+    .leg-item strong { color: #1A1A2E; }
+
     .leg-dot {
-      width: 10px;
-      height: 10px;
+      width: 14px;
+      height: 14px;
       border-radius: 3px;
       flex-shrink: 0;
     }
+
+
+    /* ── About ─────────────────────────────────────────────────── */
+    .about {
+      max-width: 520px;
+      text-align: left;
+      padding: 28px 0 8px;
+      border-top: 1px solid var(--c-border-in);
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .about h2 {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1A1A2E;
+      letter-spacing: .02em;
+      text-align: center;
+    }
+
+    .about-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .about-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .about-step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--c-border-blk);
+      color: #FFFFFF;
+      font-family: 'Caveat', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .about-step p {
+      font-family: 'Patrick Hand', inherit;
+      font-size: 14px;
+      color: #3A3A5C;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .about-step p strong {
+      color: #1A1A2E;
+    }
+
+    .about-note {
+      font-family: 'Patrick Hand', inherit;
+      font-size: 12px;
+      color: #8888AA;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ── Completion card ───────────────────────────────────────── */
+    #complete-card {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9997;
+      background: rgba(13,31,107,.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #complete-card.on { display: flex; }
+
+    .card-inner {
+      background: #FFFFFF;
+      border: 2px solid var(--c-border-blk);
+      border-radius: 12px 16px 14px 12px / 14px 12px 16px 14px;
+      max-width: 380px;
+      width: 100%;
+      padding: 32px 28px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-emoji {
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .card-title {
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--c-text-action);
+      letter-spacing: .02em;
+    }
+
+    .card-body {
+      font-family: 'Patrick Hand', inherit;
+      font-size: 14px;
+      color: var(--c-text-action);
+      opacity: .75;
+      line-height: 1.6;
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .card-btn-primary {
+      background: var(--c-border-blk);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px 8px 7px 6px / 7px 6px 8px 7px;
+      padding: 10px 22px;
+      font-family: 'Patrick Hand', inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .card-btn-primary:hover { opacity: .85; }
+
+    .card-btn-secondary {
+      background: transparent;
+      color: var(--c-text-action);
+      border: 1.5px solid var(--c-border-in);
+      border-radius: 6px 8px 7px 6px / 7px 6px 8px 7px;
+      padding: 10px 22px;
+      font-family: 'Patrick Hand', inherit;
+      font-size: 14px;
+      cursor: pointer;
+      opacity: .7;
+      transition: opacity .15s;
+    }
+    .card-btn-secondary:hover { opacity: 1; }
 
     /* ── Toast ─────────────────────────────────────────────────── */
     #toast {
@@ -200,31 +488,79 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(70px);
-      background: #18181b;
-      color: #fff;
+      background: var(--c-main);
+      color: var(--c-text-main);
       padding: 8px 18px;
+      border: 1.5px solid var(--c-border-blk);
       border-radius: 20px;
+      box-shadow: 2px 2px 0px var(--c-border-blk);
       font-size: 13px;
-      font-weight: 500;
+      font-family: 'Patrick Hand', inherit;
       pointer-events: none;
       transition: transform .3s cubic-bezier(.34,1.56,.64,1);
       white-space: nowrap;
-      z-index: 999;
+      z-index: 9999;
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Export wrapper ────────────────────────────────────────── */
+    #export-wrap {
+      display: contents;
+    }
+
+    #export-brand {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px 8px;
+      width: calc(var(--cell) * 9);
+    }
+
+    #export-legend {
+      width: calc(var(--cell) * 9);
+      margin-top: 12px;
+    }
+
+    .export-logo {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1A1A2E;
+      letter-spacing: .02em;
+    }
+
+    .export-logo em { font-style: normal; color: var(--c-border-blk); }
+
+    .export-tag {
+      font-family: 'Patrick Hand', inherit;
+      font-size: 13px;
+      color: #8888AA;
+    }
+
+    #export-wrap.capturing {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      background: #FFFFFF;
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    #export-wrap.capturing #export-brand { display: flex; }
 
     /* ── Export loading ────────────────────────────────────────── */
     #loading {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(255,255,255,.8);
-      z-index: 200;
+      background: rgba(245,241,232,.88);
+      z-index: 9998;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       font-weight: 600;
-      color: var(--c-sub);
+      color: var(--c-main);
+      font-family: 'Patrick Hand', inherit;
       flex-direction: column;
       gap: 10px;
     }
@@ -232,8 +568,8 @@
 
     .spinner {
       width: 28px; height: 28px;
-      border: 3px solid #e9d5ff;
-      border-top-color: var(--c-sub);
+      border: 3px solid var(--c-sub);
+      border-top-color: var(--c-main);
       border-radius: 50%;
       animation: spin .7s linear infinite;
     }
@@ -249,16 +585,45 @@
   </div>
   <div class="btns">
     <button class="btn-reset" onclick="confirmReset()">Reset</button>
-    <button class="btn-share" onclick="exportChart()">Share ↗</button>
+    <button class="btn-share" onclick="exportChart()">Save &amp; Share ↗</button>
   </div>
 </div>
 
-<div class="grid" id="grid"></div>
+<div id="export-wrap">
+  <div id="export-brand">
+    <span class="export-logo">one<em>64</em></span>
+    <span class="export-tag">1 goal · 8 paths · 64 habits</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="legend" id="export-legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#FFEE62;border:2px dashed #1A1A2E"></div><span><strong>Goal</strong> — your one big vision</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#E3E8FF;border:1px dashed #9AAAF0"></div><span><strong>Path</strong> — 8 areas that support it</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#FAFAFE;border:1px solid #E3E5F3"></div><span><strong>Habit</strong> — 64 daily actions to take</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#FFFDEA;border:1px solid #C9D2F5"></div><span><strong>Filled</strong> — committed &amp; saved</span></div>
+  </div>
+</div>
 
-<div class="legend">
-  <div class="leg-item"><div class="leg-dot" style="background:#09090b"></div>Main goal</div>
-  <div class="leg-item"><div class="leg-dot" style="background:#5b21b6"></div>Sub-goals</div>
-  <div class="leg-item"><div class="leg-dot" style="background:#ede9fe;border:1px solid #c4b5fd"></div>Actions</div>
+<div class="about">
+  <h2>How the Mandala Chart works</h2>
+  <div class="about-steps">
+    <div class="about-step">
+      <div class="about-step-num">1</div>
+      <p><strong>Set one goal.</strong> Write your most important goal in the center square. Everything else serves this.</p>
+    </div>
+    <div class="about-step">
+      <div class="about-step-num">2</div>
+      <p><strong>Map 8 paths.</strong> Around your goal, define 8 areas of focus — the pillars that make it possible (health, skills, relationships, habits, etc.).</p>
+    </div>
+    <div class="about-step">
+      <div class="about-step-num">3</div>
+      <p><strong>Commit to 64 habits.</strong> Each path branches into 8 concrete daily actions. These are the small moves that add up.</p>
+    </div>
+    <div class="about-step">
+      <div class="about-step-num">✦</div>
+      <p><strong>Why it works.</strong> Popularised by Shohei Ohtani at age 16, the method forces systems thinking — not just wishes. You don't set a goal and hope. You build a machine.</p>
+    </div>
+  </div>
+  <p class="about-note">This app doesn't save between sessions — download your chart when you're done.</p>
 </div>
 
 <div id="toast">Saved ✓</div>
@@ -266,6 +631,23 @@
 <div id="loading">
   <div class="spinner"></div>
   Preparing image…
+</div>
+
+<div id="complete-card">
+  <div class="card-inner">
+    <div class="card-emoji">✦</div>
+    <div class="card-title">This will be your best year.</div>
+    <p class="card-body">
+      You've defined your goal, mapped 8 paths, and committed to 64 daily habits.
+      That's the work most people never do.<br><br>
+      Save your chart — this app doesn't store anything once you close the tab.
+    </p>
+    <div class="card-btns">
+      <button class="card-btn-primary" onclick="downloadChart(); closeComplete();">Download ↓</button>
+      <button class="card-btn-primary" onclick="shareChart(); closeComplete();">Share ↗</button>
+      <button class="card-btn-secondary" onclick="closeComplete();">Keep editing</button>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
@@ -286,7 +668,6 @@ let store = (() => {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY));
     if (!raw) return empty();
-    // ensure shape
     return {
       main: raw.main || '',
       subs: (raw.subs || []).concat(Array(8).fill('')).slice(0,8),
@@ -303,11 +684,11 @@ function persist() {
   saveTimer = setTimeout(() => {
     localStorage.setItem(STORE_KEY, JSON.stringify(store));
     toast('Saved ✓');
+    checkComplete();
   }, 500);
 }
 
 // ─── Cell Classification ──────────────────────────────────────────────────────
-// Maps local 3×3 position (skipping center 1,1) → index 0–7
 const POS = {
   '0,0':0,'0,1':1,'0,2':2,
   '1,0':3,        '1,2':4,
@@ -318,11 +699,11 @@ function info(r, c) {
   const br = r/3|0, bc = c/3|0;
   const lr = r%3,   lc = c%3;
 
-  if (br===1 && bc===1) {                       // center block
+  if (br===1 && bc===1) {
     if (lr===1 && lc===1) return { k:'main' };
     return { k:'sub', i: POS[`${lr},${lc}`] };
   }
-  const si = POS[`${br},${bc}`];               // outer block
+  const si = POS[`${br},${bc}`];
   if (lr===1 && lc===1) return { k:'sub', i: si };
   return { k:'act', si, ai: POS[`${lr},${lc}`] };
 }
@@ -341,17 +722,72 @@ function setVal(d, v) {
   persist();
 }
 
-// keep both sub-goal cells (center block + outer block) in sync
+function checkComplete() {
+  if (!store.main.trim()) return;
+  if (store.subs.some(s => !s.trim())) return;
+  if (store.acts.some(row => row.some(a => !a.trim()))) return;
+  document.getElementById('complete-card').classList.add('on');
+}
+
+function closeComplete() {
+  document.getElementById('complete-card').classList.remove('on');
+}
+
 function mirrorSub(i, v) {
   document.querySelectorAll(`[data-si="${i}"] .c-text`).forEach(el => {
-    if (!el.closest('.cell').classList.contains('editing')) el.textContent = v;
+    const cell = el.closest('.cell');
+    if (!cell.classList.contains('editing')) {
+      el.textContent = v;
+      cell.classList.toggle('filled', v.trim().length > 0);
+    }
   });
+}
+
+// ─── Placeholders (Law of Attraction — 8 life areas) ─────────────────────────
+const PH = {
+  main: 'My ultimate vision',
+  subs: [
+    'Body & Health',
+    'Mind & Learning',
+    'Spirit & Soul',
+    'Work & Career',
+    'Money & Wealth',
+    'Personal Growth',
+    'Joy & Creativity',
+    'Love & People'
+  ],
+  acts: [
+    // Body & Health
+    ['Sleep 8 hrs','Move daily','Eat whole foods','Drink water','No alcohol','Stretch AM','Walk outside','Rest & recover'],
+    // Mind & Learning
+    ['Read 20 min','Journal daily','Meditate','Learn 1 thing','No phone AM','1 hr deep focus','Listen & grow','Evening review'],
+    // Spirit & Soul
+    ['Gratitude list','Visualize','Affirmations','Time in nature','Breathwork','Sit in silence','Reflect on values','Give freely'],
+    // Work & Career
+    ['Deep work block','Top 3 priorities','Build a skill','Reach out to 1','Review progress','Make something','Ship it','Ask for feedback'],
+    // Money & Wealth
+    ['Track spending','Save first','Invest monthly','No impulse buys','Find income idea','Read 10 pages','Review budget','Think abundance'],
+    // Personal Growth
+    ['Do 1 hard thing','Break bad habit','Build good habit','Be accountable','Celebrate wins','Forgive yourself','Show up','Stay consistent'],
+    // Joy & Creativity
+    ['Make something','Play freely','Dance or sing','Try something new','Be present','Laugh today','Explore freely','Follow curiosity'],
+    // Love & People
+    ['Call 1 person','Be fully present','Express love','Really listen','Let go of grudge','1 kind act','Be patient','No judgment']
+  ]
+};
+
+function getPlaceholder(d) {
+  if (d.k === 'main') return PH.main;
+  if (d.k === 'sub')  return PH.subs[d.i];
+  return PH.acts[d.si][d.ai];
 }
 
 // ─── Build ────────────────────────────────────────────────────────────────────
 function build() {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
+
+  let elevated = [];
 
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
@@ -366,13 +802,29 @@ function build() {
 
       const txt = document.createElement('div');
       txt.className = 'c-text';
+      txt.dataset.ph = getPlaceholder(d);
       txt.textContent = getVal(d);
+      if (getVal(d).trim()) cell.classList.add('filled');
       cell.appendChild(txt);
 
-      cell.addEventListener('pointerdown', e => { e.stopPropagation(); startEdit(cell, d); });
-      grid.appendChild(cell);
+      cell.addEventListener('click', e => { e.stopPropagation(); startEdit(cell, d); });
+
+      if (d.k === 'sub' || d.k === 'main') {
+        cell.style.gridRow    = `${r + 1}`;
+        cell.style.gridColumn = `${c + 1}`;
+        elevated.push(cell);
+      } else {
+        grid.appendChild(cell);
+      }
     }
   }
+
+  // append sub cells then main last so they always paint on top
+  elevated.sort((a, b) => {
+    const rank = el => el.classList.contains('l-main') ? 2 : 1;
+    return rank(a) - rank(b);
+  });
+  elevated.forEach(el => grid.appendChild(el));
 }
 
 // ─── Edit ─────────────────────────────────────────────────────────────────────
@@ -388,12 +840,13 @@ function startEdit(cell, d) {
   const ta = document.createElement('textarea');
   ta.className = 'c-input';
   ta.value = getVal(d);
-  ta.placeholder = d.k==='main' ? 'Your main goal…' : d.k==='sub' ? 'Sub-goal…' : 'Action…';
+  ta.placeholder = getPlaceholder(d);
   ta.maxLength = 80;
 
   ta.addEventListener('input', () => {
     setVal(d, ta.value);
     cell.querySelector('.c-text').textContent = ta.value;
+    cell.classList.toggle('filled', ta.value.trim().length > 0);
   });
 
   ta.addEventListener('blur', endEdit);
@@ -414,10 +867,7 @@ function startEdit(cell, d) {
 function endEdit() {
   if (!activeCell) return;
   const ta = activeCell.querySelector('.c-input');
-  if (ta) {
-    // ensure final value saved if blur fires after removal
-    activeCell.removeChild(ta);
-  }
+  if (ta) activeCell.removeChild(ta);
   activeCell.classList.remove('editing');
   activeCell = null;
 }
@@ -437,44 +887,57 @@ function toast(msg) {
 }
 
 // ─── Export ───────────────────────────────────────────────────────────────────
-async function exportChart() {
+async function renderGrid() {
   endEdit();
-
-  const loading = document.getElementById('loading');
+  const loading  = document.getElementById('loading');
+  const wrap     = document.getElementById('export-wrap');
   loading.classList.add('on');
-
+  wrap.classList.add('capturing');
   await new Promise(r => requestAnimationFrame(r));
   await new Promise(r => setTimeout(r, 60));
-
   try {
-    const grid = document.getElementById('grid');
-    const canvas = await html2canvas(grid, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      removeContainer: true
+    const canvas = await html2canvas(wrap, {
+      scale: 3, useCORS: true, backgroundColor: '#FFFFFF',
+      logging: false, removeContainer: true
     });
-
     loading.classList.remove('on');
-
-    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-    const file = new File([blob], 'one64.png', { type: 'image/png' });
-
-    // Mobile: Web Share API (native share sheet → Instagram, etc.)
-    if (navigator.share && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'my one64 chart' });
-    } else {
-      // Desktop: download
-      const url = URL.createObjectURL(blob);
-      const a   = document.createElement('a');
-      a.href = url; a.download = 'one64.png'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      toast('Image downloaded ✓');
-    }
+    wrap.classList.remove('capturing');
+    return canvas;
   } catch (e) {
     loading.classList.remove('on');
+    wrap.classList.remove('capturing');
     if (e.name !== 'AbortError') toast('Export failed — try again');
+    return null;
+  }
+}
+
+async function exportChart() { await downloadChart(); }
+
+async function downloadChart() {
+  const canvas = await renderGrid();
+  if (!canvas) return;
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'one64.png'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('Downloaded ✓');
+}
+
+async function shareChart() {
+  const canvas = await renderGrid();
+  if (!canvas) return;
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  const file = new File([blob], 'one64.png', { type: 'image/png' });
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'my one64 chart' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Share cancelled'); }
+  } else {
+    toast('Sharing not supported — downloading instead');
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement('a');
+    a.href = url; a.download = 'one64.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
   }
 }
 
