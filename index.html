@@ -828,6 +828,34 @@ function build() {
   elevated.forEach(el => grid.appendChild(el));
 }
 
+// ─── Mobile zoom ──────────────────────────────────────────────────────────────
+let mobileZoomed = false;
+
+function zoomToCell(cell) {
+  if (window.innerWidth > 680) return;
+  const grid = document.getElementById('grid');
+  const gr   = grid.getBoundingClientRect();
+  const cr   = cell.getBoundingClientRect();
+  const ox   = cr.left + cr.width  / 2 - gr.left;
+  const oy   = cr.top  + cr.height / 2 - gr.top;
+  grid.style.transition      = 'transform .25s cubic-bezier(.34,1.56,.64,1)';
+  grid.style.transformOrigin = `${ox}px ${oy}px`;
+  grid.style.transform       = 'scale(2.4)';
+  grid.style.overflow        = 'visible';
+  mobileZoomed = true;
+  setTimeout(() => cell.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }), 80);
+}
+
+function unzoomGrid() {
+  if (!mobileZoomed) return;
+  const grid = document.getElementById('grid');
+  grid.style.transform       = '';
+  grid.style.transformOrigin = '';
+  grid.style.overflow        = '';
+  grid.style.transition      = '';
+  mobileZoomed = false;
+}
+
 // ─── Edit ─────────────────────────────────────────────────────────────────────
 let activeCell = null;
 
@@ -858,6 +886,7 @@ function startEdit(cell, d) {
   });
 
   cell.appendChild(ta);
+  zoomToCell(cell);
   ta.focus();
   const len = ta.value.length;
   ta.setSelectionRange(len, len);
@@ -869,6 +898,7 @@ function endEdit() {
   if (ta) activeCell.removeChild(ta);
   activeCell.classList.remove('editing');
   activeCell = null;
+  unzoomGrid();
 }
 
 document.addEventListener('pointerdown', e => {
